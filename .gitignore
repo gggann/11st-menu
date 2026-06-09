@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+package-lock.json.bak
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Build / cache
+dist/
+.cache/
+*.tmp
+
+# Local Claude settings (per-user)
+.claude/settings.local.json

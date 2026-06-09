@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- <link rel="icon" sizes="480x480"href="1.png" type="image/x-icon"> -->
+    <link rel="icon" type="image/png" sizes="64x64" href="1.png">
+    <script src="./jquery-3.6.0.slim.min.js" integrity="sha256-u7e5khyithlIdTpu22PHhENmPcRdFiHRjhAuHcs05RI="
+        crossorigin="anonymous"></script>
+    <script src="./axios.min.js"></script>
+    <script src="./vue.min.js"></script>
+    <!-- Bootstrap CSS를 먼저 로드 -->
+    <link href="./bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-KK94CHFLLe+nY2dmCWGMq91rCGa5gtU4mk92HdvYe+M/SXH301p5ILy+dN9+nJOZ" crossorigin="anonymous">
+    <!-- 우리 커스텀 CSS를 나중에 로드하여 Bootstrap을 덮어쓰기 -->
+    <link rel="stylesheet" href="t.css">
+    <script src="./bootstrap.bundle.min.js"
+        integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+        crossorigin="anonymous"></script>
+    <link rel="stylesheet" type="text/css" href="./toastify.min.css">
+    <script src="./toastify.min.js"></script>
+    <title>ID검수</title>
+</head>
+
+<body>
+    <!-- 설정 버튼을 body 직접 하위로 이동 - 완전히 독립적인 스타일 적용 -->
+    <div id="settingsButton" class="settings-btn-main">⚙️</div>
+
+    <div id="app">
+
+        <!-- 설정 모달 - filter 속성 제거로 fixed 정상 작동 -->
+        <div v-if="showSettingsModal" class="modal fade show settings-modal-fixed" @click.self="closeSettingsModal">
+            <div class="modal-dialog" style="max-width: 90vw; width: 90vw;">
+                <div class="modal-content" @mouseleave="startCloseTimer" @mouseenter="cancelCloseTimer">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title"><i class="fas fa-cog me-2"></i>검색카테고리 설정</h5>
+                        <button type="button" class="btn-close btn-close-white" @click="closeSettingsModal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <!-- 표시 옵션 -->
+                        <div class="mb-4">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showDisplayCategory" class="form-check-input"
+                                            v-model="showDisplayCategory">
+                                        <label for="showDisplayCategory" class="form-check-label">전시카테고리 표시</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showPartner" class="form-check-input"
+                                            v-model="showPartner">
+                                        <label for="showPartner" class="form-check-label">셀러 표시</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showStdProduct" class="form-check-input"
+                                            v-model="showStdProduct">
+                                        <label for="showStdProduct" class="form-check-label">단일상품여부 표시</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showHighlight" class="form-check-input"
+                                            v-model="showHighlight">
+                                        <label for="showHighlight" class="form-check-label">키워드 하이라이트 표시</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showCategoryRecommendation" class="form-check-input"
+                                            v-model="showCategoryRecommendation">
+                                        <label for="showCategoryRecommendation" class="form-check-label">추천카테고리 드롭메뉴
+                                            표시</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showMultiSelect" class="form-check-input"
+                                            v-model="showMultiSelect">
+                                        <label for="showMultiSelect" class="form-check-label">다중 선택 모드</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showImageOnly" class="form-check-input"
+                                            v-model="showImageOnly">
+                                        <label for="showImageOnly" class="form-check-label">이미지만 보기</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showCorrectedCategoryInput" class="form-check-input"
+                                            v-model="showCorrectedCategoryInput" style="margin-top: 2px;">
+                                        <label for="showCorrectedCategoryInput" class="form-check-label"
+                                            style="font-size: 13px; line-height: 1.4; cursor: pointer;">수정카테고리
+                                            입력</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showCorrectedCategoryPreview"
+                                            class="form-check-input" v-model="showCorrectedCategoryPreview"
+                                            style="margin-top: 2px;">
+                                        <label for="showCorrectedCategoryPreview" class="form-check-label"
+                                            style="font-size: 13px; line-height: 1.4; cursor: pointer;">수정카테고리
+                                            미리보기</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showSearchCategory" class="form-check-input"
+                                            v-model="showSearchCategory">
+                                        <label for="showSearchCategory" class="form-check-label">검색카테고리 표시</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="showCloseBtn" class="form-check-input"
+                                            v-model="showCloseBtn">
+                                        <label for="showCloseBtn" class="form-check-label">닫기(X) 버튼 표시</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 데이터 입력 영역 -->
+                        <div class="row">
+                            <div class="col-md-3">
+                                <textarea class="form-control" id="textabc" rows="12" v-model="input"
+                                    placeholder="상품번호&#10;&#10;3229289762&#10;7771923099&#10;8019752854"></textarea>
+                                <small class="text-muted">상품 개수: {{ inputAsArray.length }}</small>
+                            </div>
+                            <div class="col-md-3">
+                                <textarea class="form-control" id="correctedCategories" rows="12"
+                                    v-model="correctedCategoriesInput"
+                                    placeholder="수정된 카테고리&#10;&#10;도서 > 자연/과학 > 수학&#10;도서 > 예술/대중문화 > 음악&#10;도서 > 소설 > 장르소설"></textarea>
+                                <small class="text-muted">카테고리 개수: {{ correctedCategoriesArray.filter(cat =>
+                                    cat.trim() !== '').length }}</small>
+                            </div>
+                            <div class="col-md-3">
+                                <textarea class="form-control" id="remarksInput" rows="12" v-model="remarksInput"
+                                    placeholder="비고&#10;&#10;특별 주의사항&#10;검토 필요&#10;확인 완료"></textarea>
+                                <small class="text-muted">비고 개수: {{ remarksArray.filter(remark => remark.trim() !==
+                                    '').length }}</small>
+                            </div>
+                            <div class="col-md-3">
+                                <textarea class="form-control" id="aiInput" rows="12" v-model="aiInput"
+                                    placeholder="AI&#10;&#10;AI 결과 1&#10;AI 결과 2"></textarea>
+                                <small class="text-muted">AI 개수: {{ aiArray.filter(ai => ai.trim() !==
+                                    '').length }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light" @dblclick="toggleHighlight">
+                        <button type="button" class="btn btn-warning me-5" @click="resetInputs">
+                            <i class="fas fa-refresh me-1"></i>초기화
+                        </button>
+                        <button type="button" class="btn btn-success me-2" @click="copyAllCorrectedCategories">
+                            <i class="fas fa-copy me-1"></i>수정카테고리 복사 (엑셀용)
+                        </button>
+                        <!-- <button type="button" class="btn btn-outline-secondary" @click="closeSettingsModal">
+                            <i class="fas fa-times me-1"></i>닫기
+                        </button>
+                        <button type="button" class="btn btn-primary" @click="applySettings">
+                            <i class="fas fa-check me-1"></i>적용
+                        </button> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <template>
+            <!-- <button id="loginButton" @click="loginButton">登录</button> -->
+        </template>
+
+
+        <!-- 다중 선택 토글 버튼 -->
+        <button v-if="!showMultiSelect" @click="showMultiSelect = true" :style="{ position: 'fixed', top: '8px', left: '8px', zIndex: '999', width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, rgb(102, 126, 234) 0%, rgb(118, 75, 162) 100%)', color: 'white', border: 'none', fontSize: '16px', cursor: 'pointer', boxShadow: 'rgba(102, 126, 234, 0.3) 0px 2px 10px', opacity: 0, transition: 'opacity 0.3s' }" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0'">+</button>
+
+        <!-- 다중 선택 컨트롤 패널 - 상단 배치 -->
+        <div v-if="showMultiSelect" class="multi-select-panel" style="position: fixed; top: 10px; left: 10px; right: 10px; z-index: 1000; background: rgba(255,255,255,0.98); border: 2px solid #667eea; border-radius: 8px; padding: 10px 15px; box-shadow: 0 4px 20px rgba(102,126,234,0.2); backdrop-filter: blur(10px); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            
+            <!-- 검색 -->
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 12px; color: #667eea;">🔍</span>
+                <input type="text" v-model="multiSelectSearchKeyword" placeholder="상품명..." style="font-size: 12px; border: 1px solid #ddd; border-radius: 4px; padding: 6px 10px; width: 150px;">
+            </div>
+
+            <!-- 옵션 토글 -->
+            <button type="button" class="btn btn-sm" :style="showUnmatchedSection ? 'background: #ff6b6b; color: white; border: none; padding: 6px 12px; font-size: 12px;' : 'background: #38ef7d; color: white; border: none; padding: 6px 12px; font-size: 12px;'" @click="showUnmatchedSection = !showUnmatchedSection">
+                {{ showUnmatchedSection ? '❌ 미포함' : '✅ 포함' }}
+            </button>
+
+            <!-- 수량 -->
+            <span style="font-size: 13px; color: #666; min-width: 50px; text-align: center;">{{ displayProducts.length }}개</span>
+
+            <!-- 카테고리 입력 -->
+            <div style="display: flex; align-items: center; gap: 6px; position: relative; flex: 1; max-width: 600px;">
+                <input type="text" v-model="bulkCategory" @input="updateBulkAutocomplete" @focus="updateBulkAutocomplete" placeholder="카테고리..." style="font-size: 12px; border: 1px solid #ddd; border-radius: 4px; padding: 6px 10px; width: 350px;">
+                <!-- 추천 목록 -->
+                <div v-if="showBulkAutocomplete && bulkAutocompleteResults.length > 0" style="position: absolute; top: 100%; left: 0; z-index: 100; min-width: 400px; max-height: 450px; overflow-y: auto; background: white; border: 1px solid #ddd; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-top: 2px;">
+                    <div v-for="(cat, idx) in bulkAutocompleteResults" :key="idx" @mousedown.prevent="selectBulkAutocompleteItem(cat)" style="padding: 6px 10px; cursor: pointer; font-size: 11px; border-bottom: 1px solid #eee; white-space: nowrap;" @mouseenter="selectedBulkAutocompleteIndex = idx" :style="selectedBulkAutocompleteIndex === idx ? 'background-color: #e3f2fd;' : ''" v-html="highlightBulkAutocompleteMatch(cat)"></div>
+                </div>
+            </div>
+
+            <!-- 적용 버튼 -->
+            <button class="btn btn-primary btn-sm" type="button" @click="applyBulkCategory" :disabled="displayProducts.length === 0" style="padding: 6px 16px; font-size: 12px;">
+                카테고리 적용
+            </button>
+
+            <!-- 제외 버튼 -->
+            <button class="btn btn-warning btn-sm" type="button" @click="excludeDisplayProducts" :disabled="displayProducts.length === 0" style="padding: 6px 12px; font-size: 12px;">
+                제외
+            </button>
+
+            <!-- 닫기 -->
+            <button type="button" class="btn btn-outline-secondary btn-sm" @click="closeMultiSelectPanel" style="padding: 6px 12px; font-size: 12px;">✕</button>
+        </div>
+
+        <div class="card-container" :style="{ marginTop: showMultiSelect ? '60px' : '10px', padding: '10px' }">
+            <div v-for="(v, i) in inputAsArray" :key="v" :style="{ display: isProductVisible(v) ? 'block' : 'none' }">
+                <ann :message="v" :idx="i" @update-deal-html="updateDealHtml" @remove="handleRemove"></ann>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="t.js"></script>
+    <!-- 图片缩略图功能模块 -->
+    <script src="image.js"></script>
+    <script>
+        // DOM이 완전히 로드된 후 실행
+        document.addEventListener('DOMContentLoaded', function () {
+            const textElement = document.querySelector("#textabc");
+            if (textElement) {
+                textElement.value = 4846606086;
+            }
+
+            // 설정 버튼 이벤트 연결 (Vue 앱 외부에 있으므로 직접 연결)
+            const settingsButton = document.getElementById('settingsButton');
+            if (settingsButton) {
+                // Vue 앱 인스턴스에 접근하여 모달 열기
+                settingsButton.addEventListener('mouseenter', function () {
+                    if (window.vueApp && window.vueApp.openSettingsModal) {
+                        window.vueApp.openSettingsModal();
+                    }
+                });
+
+                settingsButton.addEventListener('click', function () {
+                    if (window.vueApp && window.vueApp.openSettingsModal) {
+                        window.vueApp.openSettingsModal();
+                    }
+                });
+            }
+        });
+
+        // 防止 Backspace 键导致页面后退
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Backspace') {
+                const target = e.target;
+                // 检查是否在可编辑的元素中
+                const isEditable = target.tagName === 'INPUT' ||
+                    target.tagName === 'TEXTAREA' ||
+                    target.isContentEditable ||
+                    target.getAttribute('contenteditable') === 'true';
+
+                // 如果不在可编辑元素中，阻止默认行为（后退）
+                if (!isEditable) {
+                    e.preventDefault();
+                    console.log('Backspace 后退已被阻止，保护工作数据17136');
+                }
+            }
+        });
+
+        // 썸네일 기능은 image.js에서 처리됩니다
+    </script>
+
+    <!-- Font Size Control 모듈 로드 -->
+    <script type="module">
+        import { initializeFontSizeControl } from './font.js';
+        // 페이지 로드 완료 후 초기화
+        window.addEventListener('load', () => {
+            initializeFontSizeControl();
+        });
+    </script>
+</body>
+
+</html>
